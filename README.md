@@ -1,4 +1,4 @@
-# Fixed-Income Factor Risk Engine
+# Bond Portfolio Risk Engine
 
 A valuation and risk study for **USD fixed-rate bond portfolios**. The engine
 bootstraps Treasury discount factors, prices coupon cash flows, and measures
@@ -11,13 +11,13 @@ three-factor approximation recovers it, and whether the additional curve
 information improves out-of-sample VaR. A separate study measures the price
 basis between a fitted Treasury curve and executed buyback observations.
 
-[Data and reproducibility](docs/study.md) ·
+[Data and reproducibility](docs/reproducibility.md) ·
 [Treasury buyback evidence](docs/treasury_reconciliation.md) ·
 [Run the project](#implementation-and-reproduction)
 
 ## Curve risk in a duration-matched book
 
-![Key-rate DV01 and stress P&L for a five-year bullet and a two-year/ten-year barbell](docs/duration_matched_curve_risk.png)
+![Key-rate DV01 and stress P&L for a five-year bullet and a two-year/ten-year barbell](docs/figures/duration_matched_curve_risk.png)
 
 Both books have **100 million USD** of PV and **44,555 USD/bp** of parallel
 DV01 on 31 December 2024. The five-year bullet loses **3.31 million USD** in
@@ -57,7 +57,7 @@ A closing quote is represented in basis points. Rate and spread observations
 are aligned to Treasury publication dates. An incomplete row breaks adjacent
 one-session changes on either side. The window counts usable observations and
 can span outages. The recorded data are a historical download vintage, so the
-study does not reconstruct earlier revisions or publication latency. [Input fields and inclusion rules](docs/study.md)
+study does not reconstruct earlier revisions or publication latency. [Input fields and inclusion rules](docs/reproducibility.md)
 
 The hypothetical book holds fixed remaining tenors and faces from one forecast
 to the next. Its coupon cash flows are frozen within each one-session
@@ -292,7 +292,7 @@ the conditioning check, perturbing the outcome date and all later quotes changes
 the realized loss while leaving the earlier forecast unchanged. The auction
 and buyback comparisons exercise different questions. The former checks pricing
 conventions at issuance, and the latter measures fitted-curve errors against
-security-level price observations. [Auction records used by the tests](tests/fixtures/treasury_auctions.csv)
+security-level price observations. [Retained verification suite and auction fixtures](https://github.com/KVInator/bond-portfolio-risk-engine/tree/3c61ce4fe5707a1cdf682fc5d539892364f2a90c/tests)
 
 ## Implementation and reproduction
 
@@ -302,9 +302,8 @@ Linux.
 ~~~sh
 python3 -m venv scratch/venv
 scratch/venv/bin/python -m pip install -r requirements.txt
-scratch/venv/bin/python -B -m pytest -q
-scratch/venv/bin/python -B run_pipeline.py
-scratch/venv/bin/python -B -m fifr.reconcile
+scratch/venv/bin/python -B -m bond_risk
+scratch/venv/bin/python -B -m bond_risk.reconcile
 ~~~
 
 On Windows, create the environment with Python and use
@@ -314,15 +313,16 @@ tables, the chart and an input manifest under `scratch/runs/treasury`.
 The reconciliation reads retained buyback inputs and writes the two price and
 P&L tables under `scratch/runs/reconciliation`. Both accept an official
 Treasury flat file through `--treasury-csv` for offline runs. The mixed
-book uses a locally supplied FRED OAS export. [Source queries, environment and output schemas](docs/study.md)
+book uses a locally supplied FRED OAS export. [Source queries, environment and output schemas](docs/reproducibility.md)
 
 | Location | Responsibility |
 | --- | --- |
-| `fifr/market.py` | Market input validation, date alignment and one-session changes |
-| `fifr/pricing.py`, `fifr/treasury.py` | Shared par curve, signed portfolio repricing and dated Treasury cash flows |
-| `fifr/risk.py`, `fifr/scenarios.py` | Risk estimation, backtesting, exposure matching and scenario P&L |
-| `fifr/cli.py`, `fifr/report.py`, `fifr/reconcile.py` | Study entry points, reporting and mark reconciliation |
-| `portfolios/`, `data/`, `tests/` | Illustrative books, published buyback extracts and numerical checks |
+| `bond_risk/market.py` | Market input validation, date alignment and one-session changes |
+| `bond_risk/pricing.py`, `bond_risk/treasury.py` | Shared par curve, signed portfolio repricing and dated Treasury cash flows |
+| `bond_risk/risk.py`, `bond_risk/scenarios.py` | Risk estimation, backtesting, exposure matching and scenario P&L |
+| `bond_risk/__main__.py`, `bond_risk/report.py`, `bond_risk/reconcile.py` | Study entry points, reporting and mark reconciliation |
+| `data/portfolios/`, `data/treasury_buybacks/` | Illustrative positions and published Treasury buyback inputs |
+| `docs/`, `docs/figures/` | Study methods, source details and retained figures |
 
 ## References
 

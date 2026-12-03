@@ -7,7 +7,7 @@ from datetime import date
 
 import numpy as np
 
-from fifr.pricing import SEMIANNUAL, FloatArray, ParCurve
+from bond_risk.pricing import SEMIANNUAL, FloatArray, ParCurve
 
 
 def _coupon_date(maturity: date, months_back: int) -> date:

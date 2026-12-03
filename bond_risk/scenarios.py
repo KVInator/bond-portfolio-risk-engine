@@ -3,9 +3,9 @@ from __future__ import annotations
 import numpy as np
 import pandas as pd
 
-from fifr.market import BPS_PER_PERCENT, RATE_NAMES, RATE_TENORS, MarketHistory
-from fifr.pricing import Bond, FloatArray, PortfolioPricer
-from fifr.risk import N_RATE
+from bond_risk.market import BPS_PER_PERCENT, RATE_NAMES, RATE_TENORS, MarketHistory
+from bond_risk.pricing import Bond, FloatArray, PortfolioPricer
+from bond_risk.risk import N_RATE
 
 HISTORICAL_EPISODES = {
     "March 2020 Treasury selloff": ("2020-03-09", "2020-03-18"),

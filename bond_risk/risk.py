@@ -7,8 +7,8 @@ import pandas as pd
 from scipy.special import xlogy
 from scipy.stats import chi2, norm
 
-from fifr.market import CREDIT_SERIES, RATE_NAMES, RATE_TENORS, MarketHistory
-from fifr.pricing import FloatArray, PortfolioPricer
+from bond_risk.market import CREDIT_SERIES, RATE_NAMES, RATE_TENORS, MarketHistory
+from bond_risk.pricing import FloatArray, PortfolioPricer
 
 NORMAL_METHODS = ("parallel_normal", "pca3_normal", "key_rate_normal", "key_rate_ewma", "key_rate_shrinkage")
 METHODS = (*NORMAL_METHODS, "historical_full")

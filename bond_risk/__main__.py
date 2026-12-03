@@ -5,10 +5,10 @@ from datetime import date
 from pathlib import Path
 from urllib.error import URLError
 
-from fifr.market import load_history
-from fifr.pricing import PortfolioPricer, read_portfolio
-from fifr.report import write_study
-from fifr.risk import RiskSettings
+from bond_risk.market import load_history
+from bond_risk.pricing import PortfolioPricer, read_portfolio
+from bond_risk.report import write_study
+from bond_risk.risk import RiskSettings
 
 ROOT = Path(__file__).resolve().parents[1]
 
@@ -17,7 +17,7 @@ def main() -> None:
     parser = argparse.ArgumentParser(description="Run the USD fixed-income portfolio risk study")
     parser.add_argument("--start", type=date.fromisoformat, default=date(2018, 1, 1))
     parser.add_argument("--end", type=date.fromisoformat, default=date(2024, 12, 31))
-    parser.add_argument("--portfolio", type=Path, default=ROOT / "portfolios" / "treasury.csv")
+    parser.add_argument("--portfolio", type=Path, default=ROOT / "data" / "portfolios" / "treasury.csv")
     parser.add_argument("--treasury-csv", type=Path, help="Local U.S. Treasury par yield CSV")
     parser.add_argument("--credit-csv", type=Path, help="Local FRED export of ICE BofA OAS series")
     parser.add_argument("--cache-dir", type=Path, default=ROOT / "scratch" / "data")
@@ -53,3 +53,7 @@ def main() -> None:
         )
     )
     print(f"\nStudy outputs saved to {args.output}")
+
+
+if __name__ == "__main__":
+    main()

@@ -46,7 +46,7 @@ locations. Provider data can be revised.
 Both portfolio CSVs use signed USD face, annual coupon in percent, remaining
 maturity in years, and a spread factor. Maturities must lie on the
 semiannual grid from 0.5 to 30 years. The default Treasury book has four
-positions and is defined in [the Treasury portfolio](../portfolios/treasury.csv).
+positions and is defined in [the Treasury portfolio](../data/portfolios/treasury.csv).
 
 The rate-only scenarios and historical episode endpoints used by the engine
 are listed below. The latest complete curve is the valuation base for each
@@ -74,8 +74,8 @@ EWMA half-life, and 20% diagonal shrinkage. Reproduction used Python 3.12.16,
 NumPy 2.3.5, pandas 2.2.3, SciPy 1.17.0, and Matplotlib 3.10.8.
 
 ~~~sh
-python -B run_pipeline.py
-python -B -m fifr.reconcile
+python -B -m bond_risk
+python -B -m bond_risk.reconcile
 ~~~
 
 The Treasury archive can also be supplied directly for either command.
@@ -84,8 +84,8 @@ download. The dated study retains the buyback and security input rows in
 the repository.
 
 ~~~sh
-python -B run_pipeline.py --treasury-csv scratch/data/treasury-par-yields.csv
-python -B -m fifr.reconcile --treasury-csv scratch/data/treasury-par-yields.csv
+python -B -m bond_risk --treasury-csv scratch/data/treasury-par-yields.csv
+python -B -m bond_risk.reconcile --treasury-csv scratch/data/treasury-par-yields.csv
 ~~~
 
 ## Rates-and-credit example
@@ -108,8 +108,8 @@ mkdir -p scratch/data
 curl --fail --location \
   'https://fred.stlouisfed.org/graph/fredgraph.csv?id=BAMLC0A4CBBB,BAMLH0A0HYM2&cosd=2024-01-01&coed=2026-09-30' \
   -o scratch/data/ice-oas.csv
-python -B run_pipeline.py --start 2024-01-01 --end 2026-09-30 \
-  --portfolio portfolios/rates_and_credit.csv --credit-csv scratch/data/ice-oas.csv \
+python -B -m bond_risk --start 2024-01-01 --end 2026-09-30 \
+  --portfolio data/portfolios/rates_and_credit.csv --credit-csv scratch/data/ice-oas.csv \
   --output scratch/runs/rates-and-credit
 ~~~
 

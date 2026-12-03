@@ -7,7 +7,7 @@ from pathlib import Path
 import numpy as np
 from numpy.typing import ArrayLike, NDArray
 
-from fifr.market import (
+from bond_risk.market import (
     BPS_PER_PERCENT,
     BPS_PER_UNIT,
     CREDIT_SERIES,

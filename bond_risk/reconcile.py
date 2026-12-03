@@ -9,9 +9,9 @@ from pathlib import Path
 import numpy as np
 import pandas as pd
 
-from fifr.market import RATE_NAMES, load_history
-from fifr.pricing import ParCurve
-from fifr.treasury import BondMark, DatedTreasuryPricer, TreasuryNote
+from bond_risk.market import RATE_NAMES, load_history
+from bond_risk.pricing import ParCurve
+from bond_risk.treasury import BondMark, DatedTreasuryPricer, TreasuryNote
 
 ROOT = Path(__file__).resolve().parents[1]
 SAMPLE = ROOT / "data" / "treasury_buybacks"

@@ -34,7 +34,7 @@ fixture used for numerical verification. [Observed buyback prices](../data/treas
 ## Run the reconciliation
 
 ~~~sh
-python -B -m fifr.reconcile
+python -B -m bond_risk.reconcile
 ~~~
 
 The command uses H.15 Treasury par yields on operation dates. The same run

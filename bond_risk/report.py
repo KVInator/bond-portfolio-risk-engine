@@ -14,10 +14,10 @@ import pandas as pd
 from matplotlib.backends.backend_agg import FigureCanvasAgg
 from matplotlib.figure import Figure
 
-from fifr.market import RATE_NAMES, MarketHistory
-from fifr.pricing import PortfolioPricer
-from fifr.risk import RiskForecaster, RiskSettings, pca_table, summarize_backtest
-from fifr.scenarios import duration_matched_books, scenario_pnl, stress_shocks
+from bond_risk.market import RATE_NAMES, MarketHistory
+from bond_risk.pricing import PortfolioPricer
+from bond_risk.risk import RiskForecaster, RiskSettings, pca_table, summarize_backtest
+from bond_risk.scenarios import duration_matched_books, scenario_pnl, stress_shocks
 
 
 def plot_hedge(hedge_key_rates: pd.DataFrame, hedge_pnl: pd.DataFrame, as_of: str, path: Path) -> None:
