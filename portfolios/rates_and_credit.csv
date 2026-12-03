@@ -1,0 +1,7 @@
+bond_id,maturity_years,coupon_pct,face_usd,spread_factor
+UST-2Y,2,4,15000000,Treasury
+UST-5Y,5,4.25,20000000,Treasury
+UST-10Y,10,4.25,25000000,Treasury
+BBB-5Y,5,5.25,15000000,BBB
+BBB-10Y,10,5.75,15000000,BBB
+HY-7Y,7,7.5,10000000,HY

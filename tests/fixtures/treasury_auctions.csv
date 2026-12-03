@@ -1,0 +1,4 @@
+cusip,auction_date,dated_date,issue_date,first_int_payment_date,maturity_date,security_term,first_int_period,int_payment_frequency,int_rate,high_yield,price_per100
+91282CJV4,2024-01-23,2024-01-31,2024-01-31,2024-07-31,2026-01-31,2-Year,Normal,Semi-Annual,4.250000,4.3650,99.782022
+91282CJW2,2024-01-24,2024-01-31,2024-01-31,2024-07-31,2029-01-31,5-Year,Normal,Semi-Annual,4.000000,4.0550,99.753334
+91282CJZ5,2024-02-07,2024-02-15,2024-02-15,2024-08-15,2034-02-15,10-Year,Normal,Semi-Annual,4.000000,4.0930,99.243059
