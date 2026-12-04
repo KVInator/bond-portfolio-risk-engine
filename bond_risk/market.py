@@ -60,7 +60,7 @@ def _load_csv(raw: bytes, date_column: str, series: tuple[str, ...], labels: tup
     return quotes.sort_index() * BPS_PER_PERCENT
 
 
-def _save_download(path: Path, raw: bytes) -> None:
+def save_download(path: Path, raw: bytes) -> None:
     # The temporary file stays on the same filesystem as the cache.
     path.parent.mkdir(parents=True, exist_ok=True)
     pending = NamedTemporaryFile(dir=path.parent, delete=False)
@@ -103,7 +103,7 @@ def load_history(
             if part.dropna(how="all").empty:
                 raise ValueError(f"FRED returned no {', '.join(series)} quotes in the requested period")
             if download_needed:
-                _save_download(cache_file, raw)
+                save_download(cache_file, raw)
             rate_parts.append(part)
             sources.append(Source("Federal Reserve H.15 via FRED", url, sha256(raw).hexdigest()))
         rates = pd.concat(rate_parts, axis=1).sort_index()

@@ -31,6 +31,16 @@ def _read_input(path: Path, columns: tuple[str, ...], dates: tuple[str, ...]) ->
     return frame
 
 
+def load_notes(path: Path) -> dict[str, TreasuryNote]:
+    terms = _read_input(path, TERM_COLUMNS, ("dated_date", "maturity_date"))
+    if terms.cusip.duplicated().any():
+        raise ValueError("Expected a single term record per security")
+    return {
+        row.cusip: TreasuryNote(row.cusip, row.dated_date, row.maturity_date, row.coupon_pct)
+        for row in terms.itertuples(index=False)
+    }
+
+
 def reconcile_marks(
     quotes: pd.DataFrame, marks: pd.DataFrame, notes: dict[str, TreasuryNote]
 ) -> tuple[pd.DataFrame, pd.DataFrame]:
@@ -122,13 +132,7 @@ def main() -> None:
     parser.add_argument("--output", type=Path, default=ROOT / "scratch" / "runs" / "reconciliation")
     args = parser.parse_args()
     try:
-        terms = _read_input(args.terms, TERM_COLUMNS, ("dated_date", "maturity_date"))
-        if terms.cusip.duplicated().any():
-            raise ValueError("Expected a single term record per security")
-        notes = {
-            row.cusip: TreasuryNote(row.cusip, row.dated_date, row.maturity_date, row.coupon_pct)
-            for row in terms.itertuples(index=False)
-        }
+        notes = load_notes(args.terms)
         marks = _read_input(args.marks, MARK_COLUMNS, ("mark_date", "settlement_date"))
         marks["clean_price"] = pd.to_numeric(marks["clean_price"])
         history = load_history(

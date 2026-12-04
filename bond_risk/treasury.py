@@ -7,6 +7,7 @@ from datetime import date
 
 import numpy as np
 
+from bond_risk.market import RATE_NAMES
 from bond_risk.pricing import SEMIANNUAL, FloatArray, ParCurve
 
 
@@ -106,3 +107,27 @@ class DatedTreasuryPricer:
             frozen.clean - prior.clean,
             current.clean - frozen.clean,
         )
+
+
+class DatedTreasuryPortfolio:
+    """Price signed Treasury positions at a fixed settlement under many curve scenarios."""
+
+    def __init__(
+        self, notes: tuple[TreasuryNote, ...], face_usd: FloatArray, settlement: date, curve: ParCurve
+    ) -> None:
+        if len(notes) == 0 or face_usd.shape != (len(notes),) or not np.isfinite(face_usd).all():
+            raise ValueError("Each Treasury position requires one finite face amount")
+        self.factors = RATE_NAMES
+        self.curve = curve
+        cash_flows = [note.cash_flows(settlement) for note in notes]
+        self._times = np.concatenate([times for times, _ in cash_flows])
+        self._cash_usd = np.concatenate([cash * face / 100 for (_, cash), face in zip(cash_flows, face_usd, strict=True)])
+
+    def value(self, quotes_bp: FloatArray) -> FloatArray | np.float64:
+        discounts = self.curve.discount_factors(quotes_bp)
+        return self.curve.discount_at(discounts, self._times) @ self._cash_usd
+
+    def sensitivities(self, quotes_bp: FloatArray) -> FloatArray:
+        shifted = np.asarray(quotes_bp)[..., None, :]
+        bumps = np.eye(len(self.factors))
+        return (self.value(shifted - bumps) - self.value(shifted + bumps)) / 2

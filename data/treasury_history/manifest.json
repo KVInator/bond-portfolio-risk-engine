@@ -1,0 +1,23 @@
+{
+  "requested_start": "2010-01-04",
+  "requested_end": "2016-02-23",
+  "mark_start": "2010-01-04",
+  "mark_end": "2016-02-23",
+  "price_source": "https://raw.githubusercontent.com/grfiv/ustreasuries/9047d4f3f23df7191b2a91f6186ffff93d8baa90/R/sysdata.rda",
+  "auction_query": "https://api.fiscaldata.treasury.gov/services/api/fiscal_service/v1/accounting/od/auctions_query?filter=security_type%3Ain%3A%28Note%2CBond%29%2Creopening%3Aeq%3ANo%2Cissue_date%3Alte%3A2016-02-23%2Cmaturity_date%3Agte%3A2010-01-04&fields=cusip%2Csecurity_type%2Cdated_date%2Cissue_date%2Cmaturity_date%2Cint_rate%2Cfirst_int_period%2Cint_payment_frequency&sort=cusip&page%5Bsize%5D=5000",
+  "par_yield_source": "https://home.treasury.gov/resource-center/data-chart-center/interest-rates/",
+  "files": {
+    "marks.csv.gz": "a440863fd5f0ea3165a8fac0770a42c7c8b24bda3d548d275b8e191600b631f5",
+    "securities.csv": "abbeb641a60f075f63387030cd0663e9ac4029e7480907b0cde63f24bc853066",
+    "par_yields.csv": "619d646eef45a6a41ead8798bb4d0c35bcdfb343f94001242c99557cbb2b46c5"
+  },
+  "nominal_price_rows_in_period": 401177,
+  "price_rows_outside_curve_sessions": 202,
+  "invalid_eod_price_rows": 585,
+  "unmatched_or_unsupported_terms_rows": 0,
+  "outside_security_life_rows": 0,
+  "retained_marks": 400390,
+  "unique_cusips": 530,
+  "curve_sessions": 1537,
+  "sessions_with_marks": 1535
+}

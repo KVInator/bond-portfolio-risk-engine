@@ -1,6 +1,7 @@
 from __future__ import annotations
 
 from dataclasses import dataclass
+from typing import Protocol
 
 import numpy as np
 import pandas as pd
@@ -8,7 +9,7 @@ from scipy.special import xlogy
 from scipy.stats import chi2, norm
 
 from bond_risk.market import CREDIT_SERIES, RATE_NAMES, RATE_TENORS, MarketHistory
-from bond_risk.pricing import FloatArray, PortfolioPricer
+from bond_risk.pricing import FloatArray
 
 NORMAL_METHODS = ("parallel_normal", "pca3_normal", "key_rate_normal", "key_rate_ewma", "key_rate_shrinkage")
 METHODS = (*NORMAL_METHODS, "historical_full")
@@ -105,8 +106,17 @@ class RiskForecast:
     pca: CurvePCA
 
 
+class RiskPricer(Protocol):
+    @property
+    def factors(self) -> tuple[str, ...]: ...
+
+    def value(self, quotes_bp: FloatArray) -> FloatArray | np.float64: ...
+
+    def sensitivities(self, quotes_bp: FloatArray) -> FloatArray: ...
+
+
 class RiskForecaster:
-    def __init__(self, pricer: PortfolioPricer, settings: RiskSettings) -> None:
+    def __init__(self, pricer: RiskPricer, settings: RiskSettings) -> None:
         self.pricer = pricer
         self.settings = settings
         ages = np.arange(settings.window - 1, -1, -1)

@@ -93,8 +93,7 @@ def duration_matched_books(rates_bp: FloatArray) -> dict[str, PortfolioPricer]:
     constraints = np.vstack(
         (wings.position_values(rates_bp), wings.position_sensitivities(rates_bp).sum(axis=0))
     )
-    scale = constraints[:, 0]
-    weights = np.linalg.solve(constraints / scale[:, None], target / scale)
+    weights = match_pv_and_dv01(constraints, target)
     barbell = PortfolioPricer(
         tuple(
             Bond(bond.bond_id, bond.maturity_years, bond.coupon_pct, bond.face_usd * weight)
@@ -102,3 +101,14 @@ def duration_matched_books(rates_bp: FloatArray) -> dict[str, PortfolioPricer]:
         )
     )
     return {"5Y bullet": bullet, "2Y/10Y barbell": barbell}
+
+
+def match_pv_and_dv01(legs: FloatArray, target: FloatArray) -> FloatArray:
+    """Solve for quantities from two legs' PV and parallel DV01 in their native units."""
+    scale = np.where(legs[:, 0] != 0, legs[:, 0], np.max(np.abs(legs), axis=1))
+    if (scale == 0).any():
+        raise ValueError("Each matching constraint requires exposure on at least one leg")
+    try:
+        return np.linalg.solve(legs / scale[:, None], target / scale)
+    except np.linalg.LinAlgError as error:
+        raise ValueError("The two legs cannot independently match both PV and DV01") from error

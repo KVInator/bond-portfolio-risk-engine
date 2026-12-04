@@ -96,18 +96,22 @@ class ParCurve:
         return discounts
 
     def discount_at(self, grid_discounts: FloatArray, times: FloatArray) -> FloatArray:
-        """Interpolate one grid of discount factors at times in years."""
+        """Interpolate discount grids (..., 60) at a shared vector of cash-flow times."""
         if (
-            grid_discounts.shape != self.times.shape
+            grid_discounts.ndim == 0 or grid_discounts.shape[-1] != len(self.times)
             or not np.isfinite(grid_discounts).all()
             or (grid_discounts <= 0).any()
         ):
-            raise ValueError("Interpolation requires one complete grid of positive discount factors")
+            raise ValueError("Interpolation requires complete grids of positive discount factors")
         if not np.isfinite(times).all() or (times < 0).any() or (times > self.times[-1]).any():
             raise ValueError("Cash-flow times must lie within the 30-year discount curve")
         grid = np.r_[0, self.times]
-        log_discount = np.r_[0, np.log(grid_discounts)]
-        return np.exp(np.interp(times, grid, log_discount))
+        log_discount = np.concatenate((np.zeros_like(grid_discounts[..., :1]), np.log(grid_discounts)), axis=-1)
+        if grid_discounts.ndim == 1:
+            return np.exp(np.interp(times, grid, log_discount))
+        left = np.searchsorted(grid, times, side="left").clip(1) - 1
+        weight = (times - grid[left]) / (grid[left + 1] - grid[left])
+        return np.exp(log_discount[..., left] + weight * (log_discount[..., left + 1] - log_discount[..., left]))
 
 
 class PortfolioPricer:
