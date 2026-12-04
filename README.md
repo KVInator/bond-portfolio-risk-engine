@@ -1,40 +1,60 @@
 # Bond Portfolio Risk Engine
 
 A valuation and risk study for **USD fixed-rate bond portfolios**. The engine
-bootstraps Treasury discount factors, prices coupon cash flows, and measures
-exposure to individual Treasury tenors and corporate spread factors. It compares
-six one-session risk forecasts and reconciles dated Treasury valuations and P&L
-against published buyback prices.
+bootstraps Treasury discount factors, prices dated coupon cash flows, and
+measures key-rate and spread sensitivities. The main study asks how much risk
+a single parallel DV01 misses and whether curve-aware models improve daily
+loss forecasts against published Treasury marks.
 
-The research asks how much risk a single parallel DV01 misses, how well a
-three-factor approximation recovers it, and whether the additional curve
-information improves out-of-sample VaR. A separate study measures the price
-basis between a fitted Treasury curve and executed buyback observations.
+[Interactive notebook](notebooks/bond_portfolio_risk.ipynb) ·
+[Dated Treasury study](docs/treasury_history.md) ·
+[Data and reproduction](docs/reproducibility.md)
 
-[Data and reproducibility](docs/reproducibility.md) ·
-[Treasury buyback evidence](docs/treasury_reconciliation.md) ·
-[Run the project](#implementation-and-reproduction)
+## Dated Treasury results
+
+The retained FedInvest dataset contains **400,390 daily marks across 530
+Treasury CUSIPs** from January 2010 to February 2016. The backtest uses **498
+matched one-session observations** from January 2012 to December 2013 on two
+fixed portfolios. Both open at $100m of model dirty PV and $46,878.64 per bp
+of parallel DV01. In a +75 bp five-year belly stress, the dated bullet loses
+$3.37m and the barbell loses $0.33m.
+
+| Portfolio | P&L MAE vs published marks, parallel to key-rate | Lowest mean 97.5% VaR quantile loss | VaR exceptions, parallel to lowest-loss method |
+| --- | ---: | ---: | ---: |
+| 5Y bullet | $34,305 to $21,512 | Parallel normal, $8,868 | 18 to 18 |
+| 2Y/10Y barbell | $38,246 to $16,437 | Full historical repricing, $11,351 | 38 to 16 |
+
+The error columns answer different questions. Key rates explain realized
+changes better for both books, while the best one-session loss forecast
+depends on the portfolio. For the barbell, historical repricing reduces mean
+quantile loss by **14.8%** versus parallel normal. The lowest-loss bullet
+forecast still fails the exception-independence test at 5%. These results
+use one fixed cohort and published reference marks under a same-date accrual
+convention. [Construction, validations and complete results](docs/treasury_history.md)
 
 ## Interactive research notebook
 
-The [executed notebook](notebooks/bond_portfolio_risk.ipynb) prices actual
-Treasury cash flows, rebuilds the bullet/barbell example, and compares curve
-sensitivities, full repricing and six risk forecasts against published bond
-marks. Its default dataset contains **400,390 daily prices on 530 Treasury
-CUSIPs** from January 2010 to February 2016. Across the 498 shared forecast
-dates, full historical repricing had the lowest mean VaR quantile loss for
-the barbell and parallel normal had the lowest for the bullet.
-[Dataset construction and dated results](docs/treasury_history.md)
-
-Launch from the repository root with the existing environment. The notebook
-can rerun from the checked-in Treasury snapshot without fetching market data.
+The [executed notebook](notebooks/bond_portfolio_risk.ipynb) covers dataset
+coverage, bond-level valuation, stress, P&L attribution, PCA and tail-risk
+scoring. The notebook reads the retained snapshot locally. To use JupyterLab,
+run from the repository root after creating the environment below.
 
 ~~~sh
 scratch/venv/bin/python -m pip install jupyterlab
 PYTHONPATH="$PWD" PYTHONDONTWRITEBYTECODE=1 scratch/venv/bin/python -m jupyterlab notebooks/bond_portfolio_risk.ipynb
 ~~~
 
-## Curve risk in a duration-matched book
+VS Code can use a project-specific kernel from the same virtual environment.
+
+~~~sh
+scratch/venv/bin/python -m pip install ipykernel
+scratch/venv/bin/python -m ipykernel install --user --name bond-portfolio-risk \
+  --display-name "Python (Bond Portfolio Risk)" --env PYTHONPATH "$PWD"
+~~~
+
+Select **Python (Bond Portfolio Risk)** in the notebook and run all cells.
+
+## Par-coupon stress reference
 
 ![Key-rate DV01 and stress P&L for a five-year bullet and a two-year/ten-year barbell](docs/figures/duration_matched_curve_risk.png)
 
@@ -64,7 +84,6 @@ parallel shock comes from nonlinear price response.
 | Treasury risk | Illustrative 2Y, 5Y, 10Y and 30Y coupon bonds with 100m USD total face | Nine H.15 Treasury par yields from 6M to 30Y | Hypothetical one-session market-move P&L |
 | Rates and credit | Illustrative Treasury, BBB and high-yield holdings | The same rate panel plus two ICE BofA corporate index OAS series | Joint rates and spread risk under a flat spread overlay |
 | Daily dated Treasury study | 400,390 published marks across 530 CUSIPs | FedInvest, original auction terms and Treasury par curves | Published-mark, full-repricing and factor P&L on common portfolio dates |
-| Dated Treasury buybacks | 112 accepted buyback prices on 44 CUSIPs | Fiscal Data auction terms, buyback prices and settlement dates | Clean-price errors and P&L over successive observations in the same CUSIP |
 
 The reference rate panel has **1,750 sessions** from 2 January 2018 to
 31 December 2024. All 15,750 selected H.15 quotes match the corresponding
@@ -266,36 +285,6 @@ errors of **121,241 USD**, **19,166 USD**, and **2,282 USD** against full
 repricing. These are subsequent P&L approximation errors. The VaR table
 measures forecast performance before the moves occurred.
 
-## Observed Treasury price and P&L reconciliation
-
-For each CUSIP, the engine values its dated cash flows against the operation-date
-curve and settlement date. Net coupon cash $C_{01}$ over the two settlements
-and the dirty marks give interval P&L.
-
-$$
-\Pi_{01}=P_{\mathrm{dirty},1}-P_{\mathrm{dirty},0}+C_{01}.
-$$
-
-The modeled P&L splits into carry $C_{01}+A_1-A_0$, the change in clean price
-as settlement moves forward on the opening curve, and the effect of moving
-from the opening to the closing curve at the ending settlement. Observed
-dirty marks combine accepted clean prices with modeled accrued interest.
-The observed-minus-modeled interval residual therefore reflects the change
-in clean-price basis.
-
-| Quantity | Sample | USD per 100 USD face |
-| --- | ---: | ---: |
-| Mean absolute clean-price error | 112 marks | 0.472455 |
-| Mean signed clean-price error, modeled minus observed | 112 marks | +0.469033 |
-| Mean absolute interval P&L error | 68 intervals | 0.130425 |
-| Largest absolute P&L attribution residual | 68 intervals | $1.33\times10^{-14}$ |
-
-The mostly positive level error shows a persistent gap between the benchmark
-curve and the accepted buyback prices. The smaller interval error measures the
-change in that gap. Buybacks cover selected off-the-run securities at operation
-times, while the curve comes from a later daily snapshot. The observed intervals
-span 16 to 111 Treasury sessions. [Buyback sample and conventions](docs/treasury_reconciliation.md)
-
 ## Numerical verification
 
 The bootstrap recovers the analytical flat curve and reprices par-coupon bonds
@@ -309,10 +298,9 @@ payment date.
 The risk tests cover covariance, PCA on a rank-one curve, fractional historical
 ES, transition likelihoods, missing quotes and walk-forward conditioning. In
 the conditioning check, perturbing the outcome date and all later quotes changes
-the realized loss while leaving the earlier forecast unchanged. The auction
-and buyback comparisons exercise different questions. The former checks pricing
-conventions at issuance, and the latter measures fitted-curve errors against
-security-level price observations. [Retained verification suite and auction fixtures](https://github.com/KVInator/bond-portfolio-risk-engine/tree/3c61ce4fe5707a1cdf682fc5d539892364f2a90c/tests)
+the realized loss while leaving the earlier forecast unchanged. The dated
+study checks the same timing rule against published-mark targets. [Retained
+verification suite and auction fixtures](https://github.com/KVInator/bond-portfolio-risk-engine/tree/3c61ce4fe5707a1cdf682fc5d539892364f2a90c/tests)
 
 ## Implementation and reproduction
 
@@ -323,17 +311,14 @@ Linux.
 python3 -m venv scratch/venv
 scratch/venv/bin/python -m pip install -r requirements.txt
 scratch/venv/bin/python -B -m bond_risk
-scratch/venv/bin/python -B -m bond_risk.reconcile
 ~~~
 
 On Windows, create the environment with Python and use
 `scratch\venv\Scripts\python.exe` in place of `scratch/venv/bin/python`.
 The default Treasury study downloads H.15 inputs via FRED and saves report
 tables, the chart and an input manifest under `scratch/runs/treasury`.
-The reconciliation reads retained buyback inputs and writes the two price and
-P&L tables under `scratch/runs/reconciliation`. Both accept an official
-Treasury flat file through `--treasury-csv` for offline runs. The mixed
-book uses a locally supplied FRED OAS export. [Source queries, environment and output schemas](docs/reproducibility.md)
+An official Treasury flat file can be passed through `--treasury-csv` for
+offline rate runs. The mixed example uses a locally supplied FRED OAS export. [Source queries, environment and output schemas](docs/reproducibility.md)
 
 | Location | Responsibility |
 | --- | --- |
@@ -341,7 +326,7 @@ book uses a locally supplied FRED OAS export. [Source queries, environment and o
 | `bond_risk/pricing.py`, `bond_risk/treasury.py` | Shared par curve, signed portfolio repricing and dated Treasury cash flows |
 | `bond_risk/risk.py`, `bond_risk/scenarios.py` | Risk estimation, backtesting, exposure matching and scenario P&L |
 | `bond_risk/__main__.py`, `bond_risk/report.py`, `bond_risk/reconcile.py` | Study entry points, reporting and mark reconciliation |
-| `data/portfolios/`, `data/treasury_buybacks/` | Illustrative positions and published Treasury buyback inputs |
+| `examples/portfolios/` | Illustrative inputs for the constant-tenor CLI |
 | `data/treasury_history/`, `notebooks/` | Daily security marks, Treasury terms and the executed portfolio study |
 | `docs/`, `docs/figures/` | Study methods, source details and retained figures |
 
@@ -350,7 +335,7 @@ book uses a locally supplied FRED OAS export. [Source queries, environment and o
 - Robert Litterman and José Scheinkman (1991), [Common Factors Affecting Bond Returns](https://math.nyu.edu/inmemoriam/avellaneda/Litterman1991.pdf).
 - Paul H. Kupiec (1995), [Techniques for Verifying the Accuracy of Risk Measurement Models](https://fedinprint.org/item/fedgfe/34596/original).
 - Peter F. Christoffersen (1998), [Evaluating Interval Forecasts](https://users.ssc.wisc.edu/~behansen/718/Christoffersen1998.pdf).
-- U.S. Treasury Fiscal Data, [Treasury Securities Buybacks](https://fiscaldata.treasury.gov/datasets/treasury-securities-buybacks/) and [Treasury Securities Auction Data](https://fiscaldata.treasury.gov/datasets/treasury-securities-auctions-data/treasury-securities-auctions-data).
+- U.S. Treasury Fiscal Data, [Treasury Securities Auction Data](https://fiscaldata.treasury.gov/datasets/treasury-securities-auctions-data/treasury-securities-auctions-data).
 
 ## Author
 

@@ -14,7 +14,6 @@ from bond_risk.pricing import ParCurve
 from bond_risk.treasury import BondMark, DatedTreasuryPricer, TreasuryNote
 
 ROOT = Path(__file__).resolve().parents[1]
-SAMPLE = ROOT / "data" / "treasury_buybacks"
 MARK_COLUMNS = ("cusip", "mark_date", "settlement_date", "clean_price")
 TERM_COLUMNS = ("cusip", "dated_date", "maturity_date", "coupon_pct")
 
@@ -118,13 +117,13 @@ def main() -> None:
     parser.add_argument(
         "--marks",
         type=Path,
-        default=SAMPLE / "accepted_prices.csv",
+        required=True,
         help="Observed clean prices per $100 and settlements",
     )
     parser.add_argument(
         "--terms",
         type=Path,
-        default=SAMPLE / "security_terms.csv",
+        required=True,
         help="Regular fixed-rate Treasury security terms",
     )
     parser.add_argument("--treasury-csv", type=Path, help="Local U.S. Treasury par yield CSV")

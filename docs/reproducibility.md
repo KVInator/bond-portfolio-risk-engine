@@ -1,7 +1,7 @@
 # Market data and reproduction
 
 [Valuation methods and research results](../README.md) ·
-[Dated Treasury reconciliation inputs](treasury_reconciliation.md)
+[Dated Treasury datasets and reproduction](treasury_history.md)
 
 ## Treasury rate panel
 
@@ -46,7 +46,7 @@ locations. Provider data can be revised.
 Both portfolio CSVs use signed USD face, annual coupon in percent, remaining
 maturity in years, and a spread factor. Maturities must lie on the
 semiannual grid from 0.5 to 30 years. The default Treasury book has four
-positions and is defined in [the Treasury portfolio](../data/portfolios/treasury.csv).
+positions and is defined in [the Treasury portfolio](../examples/portfolios/treasury.csv).
 
 The rate-only scenarios and historical episode endpoints used by the engine
 are listed below. The latest complete curve is the valuation base for each
@@ -75,17 +75,24 @@ NumPy 2.3.5, pandas 2.2.3, SciPy 1.17.0, and Matplotlib 3.10.8.
 
 ~~~sh
 python -B -m bond_risk
-python -B -m bond_risk.reconcile
 ~~~
 
-The Treasury archive can also be supplied directly for either command.
-With that input, the study requires local files and performs no market-data
-download. The dated study retains the buyback and security input rows in
-the repository.
+The Treasury archive can also be supplied directly for an offline run.
 
 ~~~sh
 python -B -m bond_risk --treasury-csv scratch/data/treasury-par-yields.csv
-python -B -m bond_risk.reconcile --treasury-csv scratch/data/treasury-par-yields.csv
+~~~
+
+The daily dated benchmark uses the [research notebook](../notebooks/bond_portfolio_risk.ipynb)
+and its bundled data. Custom mark and term files can be evaluated separately
+with the reconciliation CLI. The marks CSV uses `cusip`, `mark_date`,
+`settlement_date` and `clean_price` per $100 face. The terms CSV uses
+`cusip`, `dated_date`, `maturity_date` and `coupon_pct`.
+
+~~~sh
+python -B -m bond_risk.reconcile \
+  --marks scratch/data/marks.csv --terms scratch/data/security_terms.csv \
+  --treasury-csv scratch/data/treasury-par-yields.csv
 ~~~
 
 ## Rates-and-credit example
@@ -109,7 +116,7 @@ curl --fail --location \
   'https://fred.stlouisfed.org/graph/fredgraph.csv?id=BAMLC0A4CBBB,BAMLH0A0HYM2&cosd=2024-01-01&coed=2026-09-30' \
   -o scratch/data/ice-oas.csv
 python -B -m bond_risk --start 2024-01-01 --end 2026-09-30 \
-  --portfolio data/portfolios/rates_and_credit.csv --credit-csv scratch/data/ice-oas.csv \
+  --portfolio examples/portfolios/rates_and_credit.csv --credit-csv scratch/data/ice-oas.csv \
   --output scratch/runs/rates-and-credit
 ~~~
 
@@ -126,8 +133,6 @@ python -B -m bond_risk --start 2024-01-01 --end 2026-09-30 \
 | `run.json` | Effective sample, model settings, source identities and package versions |
 | `treasury_marks.csv`, `treasury_pnl.csv` | Dated mark differences, coupon cash, P&L attribution and observed-minus-modeled P&L |
 
-Further empirical work would need timestamp-aligned daily CUSIP marks, or
-bond-day credit data with security terms, ratings and reliable price history.
-Those data would support testing the fitted-curve residuals, issuer
-concentration and the trade-off between absolute spread duration and
-duration-times-spread exposures.
+Timestamp-aligned marks would support a closer comparison of fitted-curve residuals.
+A security-level credit study would require corporate bond-day prices, instrument
+terms and ratings histories.

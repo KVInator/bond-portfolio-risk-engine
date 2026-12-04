@@ -24,7 +24,8 @@ exact mark cutoff used in the published observations.
 
 The sample spans **2010-01-04 to 2016-02-23**, with 530 CUSIPs, 400,390
 retained prices and 399,276 consecutive same-security pairs on the Treasury
-curve calendar. The panel covers 1,535 of 1,537 curve sessions. Construction
+curve calendar. The panel covers 1,535 of 1,537 curve sessions. No marks are
+retained on 2014-09-12 or 2014-11-21. Construction
 selects noncallable nominal coupon notes and bonds, joins on CUSIP and
 contract terms, and restricts the sample to each security's active life.
 The public price source returned 401,177 nominal price rows in the
@@ -79,7 +80,11 @@ and curve effects.
 Parallel normal produces 38 exceptions (7.63%) for the barbell. Thus the
 extra curve information improves barbell forecast scores on this sample,
 while the parallel model has the lowest quantile loss for the bullet.
-The experiment compares one historical cohort. The mark convention,
+For the bullet, parallel normal's Kupiec p-value is 0.135 and its
+exception-independence p-value is 0.023. The frequency test alone misses
+the dependence in the exceptions. For barbell historical repricing, the
+corresponding p-values are 0.329 and 0.302. The experiment compares one
+historical cohort. The mark convention,
 fixed portfolio selection and limited number of tail observations bound
 the result.
 
