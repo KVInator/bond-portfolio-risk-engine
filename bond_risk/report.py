@@ -20,7 +20,9 @@ from bond_risk.risk import RiskForecaster, RiskSettings, pca_table, summarize_ba
 from bond_risk.scenarios import duration_matched_books, scenario_pnl, stress_shocks
 
 
-def plot_hedge(hedge_key_rates: pd.DataFrame, hedge_pnl: pd.DataFrame, as_of: str, path: Path) -> None:
+def plot_hedge(
+    hedge_key_rates: pd.DataFrame, hedge_pnl: pd.DataFrame, as_of: str, path: Path | None = None,
+) -> Figure:
     figure = Figure(figsize=(9.4, 6.2), layout="constrained")
     FigureCanvasAgg(figure)
     rates_ax, stress_ax = figure.subplots(2, 1, height_ratios=(1.0, 1.15))
@@ -39,7 +41,31 @@ def plot_hedge(hedge_key_rates: pd.DataFrame, hedge_pnl: pd.DataFrame, as_of: st
         axis.set_axisbelow(True)
     rates_ax.grid(axis="y", alpha=0.22)
     stress_ax.grid(axis="x", alpha=0.22)
-    figure.savefig(path, dpi=150, facecolor="white")
+    if path is not None:
+        figure.savefig(path, dpi=150, facecolor="white")
+    return figure
+
+
+def duration_matched_comparison(
+    rates: np.ndarray, shocks: pd.DataFrame,
+) -> tuple[pd.DataFrame, pd.DataFrame, pd.DataFrame]:
+    """Return opening PV, key-rate exposures and scenario P&L for the controlled books."""
+    hedge_books = duration_matched_books(rates)
+    hedge_shocks = shocks.loc[:, list(RATE_NAMES)]
+    hedge_shocks = hedge_shocks[(hedge_shocks != 0).any(axis=1)]
+    hedge_pnl = pd.DataFrame(
+        {name: scenario_pnl(book, rates, hedge_shocks)["full_pnl_usd"] for name, book in hedge_books.items()}
+    )
+    hedge_key_rates = pd.DataFrame(
+        {name: book.sensitivities(rates) for name, book in hedge_books.items()}, index=RATE_NAMES
+    ).T
+    hedge_summary = pd.DataFrame(
+        {
+            "pv_usd": {name: book.value(rates) for name, book in hedge_books.items()},
+            "parallel_dv01_usd_per_bp": hedge_key_rates.sum(axis=1),
+        }
+    ).rename_axis("book")
+    return hedge_summary, hedge_key_rates, hedge_pnl
 
 
 def write_study(
@@ -85,22 +111,9 @@ def write_study(
     else:
         contributions["variance_share"] = np.nan
 
-    rates = quotes[: len(RATE_NAMES)]
-    hedge_books = duration_matched_books(rates)
-    hedge_shocks = shocks.loc[:, list(RATE_NAMES)]
-    hedge_shocks = hedge_shocks[(hedge_shocks != 0).any(axis=1)]
-    hedge_pnl = pd.DataFrame(
-        {name: scenario_pnl(book, rates, hedge_shocks)["full_pnl_usd"] for name, book in hedge_books.items()}
+    hedge_summary, hedge_key_rates, hedge_pnl = duration_matched_comparison(
+        quotes[:len(RATE_NAMES)], shocks
     )
-    hedge_key_rates = pd.DataFrame(
-        {name: book.sensitivities(rates) for name, book in hedge_books.items()}, index=RATE_NAMES
-    ).T
-    hedge_summary = pd.DataFrame(
-        {
-            "pv_usd": {name: book.value(rates) for name, book in hedge_books.items()},
-            "parallel_dv01_usd_per_bp": hedge_key_rates.sum(axis=1),
-        }
-    ).rename_axis("book")
 
     tables = {
         "snapshot_risk": snapshot.table,

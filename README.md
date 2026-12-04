@@ -15,6 +15,25 @@ basis between a fitted Treasury curve and executed buyback observations.
 [Treasury buyback evidence](docs/treasury_reconciliation.md) ·
 [Run the project](#implementation-and-reproduction)
 
+## Interactive research notebook
+
+The [executed notebook](notebooks/bond_portfolio_risk.ipynb) prices actual
+Treasury cash flows, rebuilds the bullet/barbell example, and compares curve
+sensitivities, full repricing and six risk forecasts against published bond
+marks. Its default dataset contains **400,390 daily prices on 530 Treasury
+CUSIPs** from January 2010 to February 2016. Across the 498 shared forecast
+dates, full historical repricing had the lowest mean VaR quantile loss for
+the barbell and parallel normal had the lowest for the bullet.
+[Dataset construction and dated results](docs/treasury_history.md)
+
+Launch from the repository root with the existing environment. The notebook
+can rerun from the checked-in Treasury snapshot without fetching market data.
+
+~~~sh
+scratch/venv/bin/python -m pip install jupyterlab
+PYTHONPATH="$PWD" PYTHONDONTWRITEBYTECODE=1 scratch/venv/bin/python -m jupyterlab notebooks/bond_portfolio_risk.ipynb
+~~~
+
 ## Curve risk in a duration-matched book
 
 ![Key-rate DV01 and stress P&L for a five-year bullet and a two-year/ten-year barbell](docs/figures/duration_matched_curve_risk.png)
@@ -44,7 +63,8 @@ parallel shock comes from nonlinear price response.
 | --- | --- | --- | --- |
 | Treasury risk | Illustrative 2Y, 5Y, 10Y and 30Y coupon bonds with 100m USD total face | Nine H.15 Treasury par yields from 6M to 30Y | Hypothetical one-session market-move P&L |
 | Rates and credit | Illustrative Treasury, BBB and high-yield holdings | The same rate panel plus two ICE BofA corporate index OAS series | Joint rates and spread risk under a flat spread overlay |
-| Dated Treasury prices | 112 accepted buyback prices on 44 CUSIPs | Fiscal Data auction terms, buyback prices and settlement dates | Clean-price errors and P&L over successive observations in the same CUSIP |
+| Daily dated Treasury study | 400,390 published marks across 530 CUSIPs | FedInvest, original auction terms and Treasury par curves | Published-mark, full-repricing and factor P&L on common portfolio dates |
+| Dated Treasury buybacks | 112 accepted buyback prices on 44 CUSIPs | Fiscal Data auction terms, buyback prices and settlement dates | Clean-price errors and P&L over successive observations in the same CUSIP |
 
 The reference rate panel has **1,750 sessions** from 2 January 2018 to
 31 December 2024. All 15,750 selected H.15 quotes match the corresponding
@@ -322,6 +342,7 @@ book uses a locally supplied FRED OAS export. [Source queries, environment and o
 | `bond_risk/risk.py`, `bond_risk/scenarios.py` | Risk estimation, backtesting, exposure matching and scenario P&L |
 | `bond_risk/__main__.py`, `bond_risk/report.py`, `bond_risk/reconcile.py` | Study entry points, reporting and mark reconciliation |
 | `data/portfolios/`, `data/treasury_buybacks/` | Illustrative positions and published Treasury buyback inputs |
+| `data/treasury_history/`, `notebooks/` | Daily security marks, Treasury terms and the executed portfolio study |
 | `docs/`, `docs/figures/` | Study methods, source details and retained figures |
 
 ## References
