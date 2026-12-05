@@ -1,2 +1,2 @@
-# Executed research notebook. Count the Python implementation in language stats.
-notebooks/bond_portfolio_risk.ipynb -linguist-detectable
+# The executed research notebook documents the Python implementation.
+notebooks/bond_portfolio_risk.ipynb linguist-documentation -linguist-detectable
