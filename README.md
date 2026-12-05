@@ -7,6 +7,7 @@ VaR against published Treasury marks. A separate TRACE-derived study tests
 whether industry and maturity effects explain spread returns on held-out
 corporate issuers.
 
+[Release v1.0.0](https://github.com/KVInator/bond-portfolio-risk-engine/releases/tag/v1.0.0) ·
 [Executed research notebook](notebooks/bond_portfolio_risk.ipynb) ·
 [Treasury results](#treasury-walk-forward-validation) ·
 [Corporate results](#corporate-spread-risk) ·
@@ -258,8 +259,6 @@ negatively. At confidence $\alpha$, market-move VaR and ES are
 
 Historical VaR is the loss order statistic at rank $\lceil n\alpha\rceil$.
 Historical ES averages the worst $n(1-\alpha)$ observations' worth of
-[Latest release (v1.0.0)](https://github.com/KVInator/bond-portfolio-risk-engine/releases/tag/v1.0.0)
-
 probability, assigning the fractional part to the boundary observation. A
 250-observation window at 97.5% confidence supplies 6.25 observations' worth
 of tail mass.
