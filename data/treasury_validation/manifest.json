@@ -1,0 +1,25 @@
+{
+  "requested_start": "2020-01-01",
+  "requested_end": "2022-12-31",
+  "mark_start": "2022-01-03",
+  "mark_end": "2022-12-30",
+  "price_source": "https://www.treasurydirect.gov/GA-FI/FedInvest/selectSecurityPriceDate",
+  "auction_query": "https://api.fiscaldata.treasury.gov/services/api/fiscal_service/v1/accounting/od/auctions_query?filter=security_type%3Ain%3A%28Note%2CBond%29%2Creopening%3Aeq%3ANo%2Cissue_date%3Alte%3A2022-12-31%2Cmaturity_date%3Agte%3A2020-01-01&fields=cusip%2Csecurity_type%2Cdated_date%2Cissue_date%2Cmaturity_date%2Cint_rate%2Cfirst_int_period%2Cint_payment_frequency&sort=cusip&page%5Bsize%5D=5000",
+  "par_yield_source": "https://home.treasury.gov/resource-center/data-chart-center/interest-rates/",
+  "files": {
+    "marks.csv.gz": "85f5f16ef2a3848d3db74d0eaa5e6646918b9f0e37de5f4bb24278b72e0de869",
+    "securities.csv": "da3279afa26acf28575c794bd14461ea7649c70ddaf23c05c253ea2d073559fb",
+    "par_yields.csv": "973448357be6244f9039b43076b2ad350d827f1c27782d921b8d1c308d807ac4",
+    "gsw_parameters.csv": "5719262ddad462a6b7ec0ab8bb2fbf769d639d1aa9fa2ed4d35706c7a808f998"
+  },
+  "nominal_price_rows_in_period": 80841,
+  "price_rows_outside_curve_sessions": 0,
+  "invalid_eod_price_rows": 0,
+  "unmatched_or_unsupported_terms_rows": 0,
+  "outside_security_life_rows": 0,
+  "retained_marks": 80841,
+  "unique_cusips": 378,
+  "curve_sessions": 751,
+  "sessions_with_marks": 249,
+  "challenger_curve_source": "https://www.federalreserve.gov/data/yield-curve-tables/feds200628.csv"
+}

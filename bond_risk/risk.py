@@ -254,6 +254,11 @@ def coverage_tests(hits: np.ndarray, adjacent: np.ndarray, tail_probability: flo
     }
 
 
+def quantile_loss(loss: FloatArray, var: FloatArray, confidence: float) -> FloatArray:
+    error = loss - var
+    return np.maximum(confidence * error, (confidence - 1) * error)
+
+
 def summarize_backtest(forecasts: pd.DataFrame, confidence: float) -> pd.DataFrame:
     rows = []
     for model, frame in forecasts.groupby("model", sort=False):
@@ -267,7 +272,7 @@ def summarize_backtest(forecasts: pd.DataFrame, confidence: float) -> pd.DataFra
                 "forecasts": len(hits),
                 "exceptions": int(hits.sum()),
                 "exception_rate": hits.mean(),
-                "var_pinball_usd": np.maximum(confidence * error, (confidence - 1) * error).mean(),
+                "var_pinball_usd": quantile_loss(frame.loss_usd.to_numpy(), frame.var_usd.to_numpy(), confidence).mean(),
                 "mean_loss_minus_es_on_hits_usd": es_error.mean(),
                 **coverage_tests(hits, adjacent, 1 - confidence),
             }

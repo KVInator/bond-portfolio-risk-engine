@@ -1,0 +1,13 @@
+{
+  "publisher": "Open Source Bond Asset Pricing, 2026 daily panel",
+  "source": "https://huggingface.co/datasets/OpenBondAssetPricing/CorporateBonds/resolve/a287eef0d09d12bd37d9d176fb9e39d6389b6e8a/daily/daily_panel/stage1_daily_panel_2026.parquet",
+  "license": "CC BY 4.0 as declared in the publisher's dataset card",
+  "source_parquet_sha256": "1972c1be8c717b1234412175ea90cbfb5e7c1d01375e0956585e5cc4568beb29",
+  "calendar_source": "https://home.treasury.gov/interest-rates-data-csv-archive/",
+  "files": {
+    "credit_coverage.csv": "f4ce670ff7dde101da0ddad271869941e9c678c023719e3cf498d4f7edc3929c",
+    "credit_daily_errors.csv": "8464f12cb5432b2e9172791bb35967d933193d84af2befe2faa74ddce5a7eec6",
+    "credit_summary.csv": "b8a041d4c6d639edbde68578bec94daced8528e610cd5e2979f66711a495aa14",
+    "treasury_sessions.csv": "2931f616188f1752350c0c2c14bce98f614183c504013dd611094e3ad529b8a7"
+  }
+}

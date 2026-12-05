@@ -1,0 +1,9 @@
+measure,count
+raw_rows,3319858
+eligible_rows,2885175
+consecutive_pairs,2290860
+scored_sessions,374
+holdout_sessions,250
+holdout_pairs,406953
+holdout_cusips,4231
+holdout_issuer_prefixes,804

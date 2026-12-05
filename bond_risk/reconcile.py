@@ -11,7 +11,7 @@ import pandas as pd
 
 from bond_risk.market import RATE_NAMES, load_history
 from bond_risk.pricing import ParCurve
-from bond_risk.treasury import BondMark, DatedTreasuryPricer, TreasuryNote
+from bond_risk.treasury import BondMark, DatedTreasuryPricer, DiscountCurve, TreasuryNote
 
 ROOT = Path(__file__).resolve().parents[1]
 MARK_COLUMNS = ("cusip", "mark_date", "settlement_date", "clean_price")
@@ -41,7 +41,8 @@ def load_notes(path: Path) -> dict[str, TreasuryNote]:
 
 
 def reconcile_marks(
-    quotes: pd.DataFrame, marks: pd.DataFrame, notes: dict[str, TreasuryNote]
+    quotes: pd.DataFrame, marks: pd.DataFrame, notes: dict[str, TreasuryNote],
+    *, curve: DiscountCurve | None = None, quote_names: tuple[str, ...] = RATE_NAMES,
 ) -> tuple[pd.DataFrame, pd.DataFrame]:
     """Return marks and successive within-CUSIP P&L in USD per $100 face."""
     if marks.duplicated(["cusip", "mark_date"]).any():
@@ -51,10 +52,10 @@ def reconcile_marks(
     if (marks.settlement_date < marks.mark_date).any():
         raise ValueError("Settlement cannot precede the mark date")
 
-    curve = ParCurve()
+    curve = ParCurve() if curve is None else curve
     rows, pnl = [], []
     dates = pd.DatetimeIndex(marks["mark_date"].unique()).sort_values()
-    rate_quotes = quotes.reindex(dates).loc[:, list(RATE_NAMES)]
+    rate_quotes = quotes.reindex(dates).loc[:, list(quote_names)]
     if rate_quotes.isna().any().any():
         missing = rate_quotes.index[rate_quotes.isna().any(axis=1)].strftime("%Y-%m-%d")
         raise ValueError(f"Missing complete Treasury curve on {', '.join(missing)}")

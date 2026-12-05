@@ -4,6 +4,7 @@ from bisect import bisect_right
 from calendar import monthrange
 from dataclasses import dataclass, field
 from datetime import date
+from typing import Protocol
 
 import numpy as np
 
@@ -82,8 +83,14 @@ class BondMark:
         return self.clean + self.accrued
 
 
+class DiscountCurve(Protocol):
+    def discount_factors(self, quotes: FloatArray) -> FloatArray: ...
+
+    def discount_at(self, state: FloatArray, times: FloatArray) -> FloatArray: ...
+
+
 class DatedTreasuryPricer:
-    def __init__(self, note: TreasuryNote, curve: ParCurve) -> None:
+    def __init__(self, note: TreasuryNote, curve: DiscountCurve) -> None:
         self.note = note
         self.curve = curve
 

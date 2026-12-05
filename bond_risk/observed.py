@@ -59,7 +59,10 @@ class TreasuryPanel:
             "complete_curve": self.history.quotes.notna().all(axis=1),
         })
 
-    def _match_books(self, formation: date, pv_usd: float, curve: ParCurve) -> pd.DataFrame:
+    def _match_books(
+        self, formation: date, pv_usd: float, curve: ParCurve,
+        wings: tuple[tuple[int, int], ...],
+    ) -> pd.DataFrame:
         if not np.isfinite(pv_usd) or pv_usd <= 0:
             raise ValueError("The formation PV must be positive and finite")
         day = pd.Timestamp(formation)
@@ -71,9 +74,10 @@ class TreasuryPanel:
         remaining = pd.Series({
             cusip: (self.notes[cusip].maturity - formation).days / 365.25 for cusip in opening.index
         })
-        selection = [(remaining - target).abs().idxmin() for target in (2, 5, 10)]
-        if len(set(selection)) != len(selection) or (abs(remaining[selection] - [2, 5, 10]) > 0.5).any():
-            raise ValueError("Formation requires distinct securities within six months of 2Y, 5Y and 10Y")
+        tenors = sorted({5, *(tenor for pair in wings for tenor in pair)})
+        selection = [(remaining - target).abs().idxmin() for target in tenors]
+        if len(set(selection)) != len(selection) or (abs(remaining[selection] - tenors) > 0.5).any():
+            raise ValueError("Formation requires distinct securities within six months of each target tenor")
 
         quotes = self.history.quotes.loc[day].to_numpy()
         instruments = [
@@ -83,21 +87,31 @@ class TreasuryPanel:
         prices = np.array([instrument.value(quotes) for instrument in instruments])
         key_rates = np.column_stack([instrument.sensitivities(quotes) for instrument in instruments])
         parallel = key_rates.sum(axis=0)
-        bullet_units = pv_usd / prices[1]
-        match = np.array([prices[[0, 2]], parallel[[0, 2]]])
-        barbell = match_pv_and_dv01(match, np.array([pv_usd, parallel[1] * bullet_units]))
-        if (barbell <= 0).any():
-            raise ValueError("The 5Y risk per dollar must lie between the 2Y and 10Y risks")
-        units = np.array([[0.0, bullet_units, 0.0], [barbell[0], 0.0, barbell[1]]])
-        return pd.DataFrame(units * 100, index=pd.Index(BOOKS, name="portfolio"), columns=selection)
+        center = tenors.index(5)
+        bullet = np.zeros(len(tenors))
+        bullet[center] = pv_usd / prices[center]
+        target = np.array([pv_usd, parallel @ bullet])
+        books = {BOOKS[0]: bullet}
+        for short, long in wings:
+            indices = [tenors.index(short), tenors.index(long)]
+            sizes = match_pv_and_dv01(np.array([prices[indices], parallel[indices]]), target)
+            if (sizes <= 0).any():
+                raise ValueError("The 5Y risk per dollar must lie between each barbell's wing risks")
+            barbell = np.zeros(len(tenors))
+            barbell[indices] = sizes
+            books[f"{short}Y/{long}Y barbell"] = barbell
+        return pd.DataFrame.from_dict(books, orient="index", columns=selection).rename_axis("portfolio") * 100
 
     def study(
         self, formation: date, end: date, settings: RiskSettings, pv_usd: float = 100_000_000,
+        *, wings: tuple[tuple[int, int], ...] = ((2, 10),),
     ) -> ObservedStudy:
         if end <= formation:
             raise ValueError("The study end must follow the formation date")
         curve = ParCurve()
-        positions = self._match_books(formation, pv_usd, curve)
+        if not wings or len(set(wings)) != len(wings) or any(not 0 < low < 5 < high <= 30 for low, high in wings):
+            raise ValueError("Use unique barbell pairs on either side of the five-year bullet")
+        positions = self._match_books(formation, pv_usd, curve, wings)
         notes = {cusip: self.notes[cusip] for cusip in positions.columns}
         marks = self.marks.loc[
             self.marks.cusip.isin(notes)
@@ -133,10 +147,17 @@ class TreasuryPanel:
                 carry = float((face / 100) @ one_day.carry)
                 roll = float((face / 100) @ one_day.roll_down)
                 time_pnl = carry + roll
+                residual_exposure = exposure - result.pca.rate_projection(exposure)
+                total_variance = float(exposure @ result.sample_cov @ exposure)
+                omitted_variance = float(residual_exposure @ result.sample_cov @ residual_exposure)
+                parallel_sd = result.table.at["parallel_normal", "sigma_usd"]
+                key_rate_sd = result.table.at["key_rate_normal", "sigma_usd"]
                 benchmark.append({
                     "portfolio": book, "as_of": prior, "loss_date": current,
                     "observed_pnl_usd": observed, "full_model_pnl_usd": full,
                     "carry_usd": carry, "roll_down_usd": roll,
+                    "key_rate_to_parallel_sd": key_rate_sd / parallel_sd if parallel_sd > 0 else np.nan,
+                    "omitted_pc_variance_share": omitted_variance / total_variance if total_variance > 0 else np.nan,
                     "parallel_pnl_usd": time_pnl - exposure.sum() * change.mean(),
                     "pca3_pnl_usd": time_pnl - exposure @ result.pca.rate_projection(change),
                     "key_rate_pnl_usd": time_pnl - exposure @ change,
