@@ -310,8 +310,12 @@ The risk tests cover covariance, PCA on a rank-one curve, fractional historical
 ES, transition likelihoods, missing quotes and walk-forward conditioning. In
 the conditioning check, perturbing the outcome date and all later quotes changes
 the realized loss while leaving the earlier forecast unchanged. The dated
-study checks the same timing rule against published-mark targets. [Retained
-verification suite and auction fixtures](https://github.com/KVInator/bond-portfolio-risk-engine/tree/3c61ce4fe5707a1cdf682fc5d539892364f2a90c/tests)
+study checks the same timing rule against published-mark targets. The current
+validation tests check the retained data hashes, matched forecast dates, issuer
+partitioning and the P&L decomposition.
+
+[Current validation tests](tests/test_extended_validation.py) ·
+[Historical verification suite and auction fixtures](https://github.com/KVInator/bond-portfolio-risk-engine/tree/3c61ce4fe5707a1cdf682fc5d539892364f2a90c/tests)
 
 ## Implementation and reproduction
 
@@ -321,22 +325,39 @@ Linux.
 ~~~sh
 python3 -m venv scratch/venv
 scratch/venv/bin/python -m pip install -r requirements.txt
-scratch/venv/bin/python -B -m bond_risk
+scratch/venv/bin/python -B -m bond_risk.validation
 ~~~
 
 On Windows, create the environment with Python and use
 `scratch\venv\Scripts\python.exe` in place of `scratch/venv/bin/python`.
-The default Treasury study downloads H.15 inputs via FRED and saves report
-tables, the chart and an input manifest under `scratch/runs/treasury`.
-An official Treasury flat file can be passed through `--treasury-csv` for
-offline rate runs. The mixed example uses a locally supplied FRED OAS export. [Source queries, environment and output schemas](docs/reproducibility.md)
+The validation command reads the bundled Treasury panels without a network
+connection and writes the cohort, forecast and attribution tables to
+`scratch/runs/validation`. Regenerate the figures from those tables.
+
+~~~sh
+scratch/venv/bin/python -B -m bond_risk.validation_charts \
+  --treasury-results scratch/runs/validation --out scratch/runs/figures
+~~~
+
+Run the checked-in verification suite with pytest.
+
+~~~sh
+scratch/venv/bin/python -m pip install pytest
+scratch/venv/bin/python -B -m pytest tests -o cache_dir=scratch/cache/pytest
+~~~
+
+The constant-tenor reference remains available through `python -m bond_risk`.
+It loads H.15 rates via FRED by default or accepts a local Treasury file with
+`--treasury-csv`. [Reference cases and source queries](docs/reproducibility.md)
 
 | Location | Responsibility |
 | --- | --- |
 | `bond_risk/market.py` | Market input validation, date alignment and one-session changes |
 | `bond_risk/pricing.py`, `bond_risk/treasury.py` | Shared par curve, signed portfolio repricing and dated Treasury cash flows |
 | `bond_risk/risk.py`, `bond_risk/scenarios.py` | Risk estimation, backtesting, exposure matching and scenario P&L |
-| `bond_risk/__main__.py`, `bond_risk/report.py`, `bond_risk/reconcile.py` | Study entry points, reporting and mark reconciliation |
+| `bond_risk/validation.py`, `bond_risk/curve_challenger.py` | Dated Treasury cohorts, paired scores and alternate pricing curve |
+| `bond_risk/credit.py`, `bond_risk/validation_charts.py` | Corporate issuer holdout and validation figures |
+| `bond_risk/__main__.py`, `bond_risk/report.py`, `bond_risk/reconcile.py` | Reference studies, reporting and mark reconciliation |
 | `examples/portfolios/` | Illustrative inputs for the constant-tenor CLI |
 | `data/treasury_history/`, `data/treasury_validation/` | Dated Treasury marks, terms and curve inputs |
 | `data/credit_validation/`, `notebooks/` | Corporate aggregate evidence and the executed studies |

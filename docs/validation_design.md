@@ -153,8 +153,7 @@ period and specification.
 ## Reproduce
 
 From the repository root, install the core requirements. The Treasury
-snapshot and curve parameters are included. Recompute the Treasury tables
-and all three publication figures with:
+snapshot and curve parameters are included. The following commands regenerate the Treasury tables and all three publication figures.
 
 ~~~sh
 python -B -m bond_risk.validation
