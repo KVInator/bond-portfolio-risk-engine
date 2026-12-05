@@ -7,36 +7,47 @@ a single parallel DV01 misses and whether curve-aware models improve daily
 loss forecasts against published Treasury marks.
 
 [Interactive notebook](notebooks/bond_portfolio_risk.ipynb) ·
-[Dated Treasury study](docs/treasury_history.md) ·
+[Validation protocol](docs/validation_design.md) ·
 [Data and reproduction](docs/reproducibility.md)
 
-## Dated Treasury results
+## What survives a change of portfolio and market regime?
 
-The retained FedInvest dataset contains **400,390 daily marks across 530
-Treasury CUSIPs** from January 2010 to February 2016. The backtest uses **498
-matched one-session observations** from January 2012 to December 2013 on two
-fixed portfolios. Both open at $100m of model dirty PV and $46,878.64 per bp
-of parallel DV01. In a +75 bp five-year belly stress, the dated bullet loses
-$3.37m and the barbell loses $0.33m.
+Across **247 matched 2022 sessions per book**, full historical repricing
+reduced mean 97.5% VaR quantile loss by **22.3–30.8%** versus parallel normal.
+Key-rate EWMA scored lowest on every 2022 book. Exception counts remained
+above the nominal expectation even when scores improved.
 
-| Portfolio | P&L MAE vs published marks, parallel to key-rate | Lowest mean 97.5% VaR quantile loss | VaR exceptions, parallel to lowest-loss method |
-| --- | ---: | ---: | ---: |
-| 5Y bullet | $34,305 to $21,512 | Parallel normal, $8,868 | 18 to 18 |
-| 2Y/10Y barbell | $38,246 to $16,437 | Full historical repricing, $11,351 | 38 to 16 |
+![Two panels compare 2022 Treasury VaR breaches and paired quantile-loss differences](docs/figures/treasury_forecast_validation.png)
 
-The error columns answer different questions. Key rates explain realized
-changes better for both books, while the best one-session loss forecast
-depends on the portfolio. For the barbell, historical repricing reduces mean
-quantile loss by **14.8%** versus parallel normal. The lowest-loss bullet
-forecast still fails the exception-independence test at 5%. These results
-use one fixed cohort and published reference marks under a same-date accrual
-convention. [Construction, validations and complete results](docs/treasury_history.md)
+| Study | Finding |
+| --- | --- |
+| **Treasury tail risk** | Full historical reduced exceptions from 35 to 16 for the 5Y bullet, 32 to 17 for the 3Y/7Y barbell, and 29 to 16 for the 2Y/10Y barbell. Nominal expectation was 6.175 per book. |
+| **Model choice** | The fixed exposure rule chose full historical on every 2022 date. It matched that model exactly, with no additional benefit from switching in this sample. |
+| **Curve and pricing basis** | The Fed Svensson challenger reduced 2022 P&L error on two books and increased it for the 2Y/10Y barbell. The notebook decomposes the largest parallel VaR misses. |
+| **Corporate spread risk** | On 250 dates with held-out issuers, industry and maturity reduced relative-move error by 0.84 bp. The market-only absolute model had the lowest error of all four variants. |
+
+![Corporate spread-return error and paired industry and maturity effects on held-out issuers](docs/figures/corporate_spread_validation.png)
+
+### Evidence and design
+
+- **Treasuries.** 400,390 retained marks on 530 historical CUSIPs and
+  80,841 additional marks on 378 CUSIPs in 2022. Six fixed cohorts match
+  opening PV and parallel DV01 across a bullet and two barbells.
+- **Corporate credit.** A pinned TRACE-derived panel gives 406,953 held-out
+  adjacent pairs on 4,231 CUSIPs in 2024. The daily models use other issuers'
+  same-session observations. Their target is a duration-based spread return
+  proxy.
+- **Comparison.** Matched dates and risk settings, a later Treasury period,
+  an issuer holdout, and date-block intervals for paired score differences.
+  [Full protocol, scope and results](docs/validation_design.md)
 
 ## Interactive research notebook
 
 The [executed notebook](notebooks/bond_portfolio_risk.ipynb) covers dataset
-coverage, bond-level valuation, stress, P&L attribution, PCA and tail-risk
-scoring. The notebook reads the retained snapshot locally. To use JupyterLab,
+coverage, bond-level valuation, stress, P&L attribution, PCA, later-period
+validation and corporate spread effects. It evaluates Treasury data locally and
+displays retained corporate aggregates. The full corporate panel can be rerun
+from the pinned source using the protocol. To use JupyterLab,
 run from the repository root after creating the environment below.
 
 ~~~sh
@@ -54,7 +65,7 @@ scratch/venv/bin/python -m ipykernel install --user --name bond-portfolio-risk \
 
 Select **Python (Bond Portfolio Risk)** in the notebook and run all cells.
 
-## Par-coupon stress reference
+## Baseline par-coupon stress reference
 
 ![Key-rate DV01 and stress P&L for a five-year bullet and a two-year/ten-year barbell](docs/figures/duration_matched_curve_risk.png)
 
@@ -327,8 +338,12 @@ offline rate runs. The mixed example uses a locally supplied FRED OAS export. [S
 | `bond_risk/risk.py`, `bond_risk/scenarios.py` | Risk estimation, backtesting, exposure matching and scenario P&L |
 | `bond_risk/__main__.py`, `bond_risk/report.py`, `bond_risk/reconcile.py` | Study entry points, reporting and mark reconciliation |
 | `examples/portfolios/` | Illustrative inputs for the constant-tenor CLI |
-| `data/treasury_history/`, `notebooks/` | Daily security marks, Treasury terms and the executed portfolio study |
+| `data/treasury_history/`, `data/treasury_validation/` | Dated Treasury marks, terms and curve inputs |
+| `data/credit_validation/`, `notebooks/` | Corporate aggregate evidence and the executed studies |
 | `docs/`, `docs/figures/` | Study methods, source details and retained figures |
+
+The original dated bullet/barbell cohort remains as a worked example in the
+notebook. [Original cohort and mark conventions](docs/treasury_history.md)
 
 ## References
 
