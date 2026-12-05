@@ -17,7 +17,7 @@ def main() -> None:
     parser = argparse.ArgumentParser(description="Run the USD fixed-income portfolio risk study")
     parser.add_argument("--start", type=date.fromisoformat, default=date(2018, 1, 1))
     parser.add_argument("--end", type=date.fromisoformat, default=date(2024, 12, 31))
-    parser.add_argument("--portfolio", type=Path, default=ROOT / "examples" / "treasury.csv")
+    parser.add_argument("--portfolio", type=Path, default=ROOT / "data" / "portfolios" / "treasury.csv")
     parser.add_argument("--treasury-csv", type=Path, help="Local U.S. Treasury par yield CSV")
     parser.add_argument("--credit-csv", type=Path, help="Local FRED export of ICE BofA OAS series")
     parser.add_argument("--cache-dir", type=Path, default=ROOT / "scratch" / "data")
